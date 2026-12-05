@@ -38,9 +38,43 @@ defined('_JEXEC') or die;
  */
 class Accordion extends AddOn
 {
+    // Portfolio 4 dispatches this event after its article and category mappings are saved.
+    public function onAddOnAfterSave($context, $article, $isNew, $data)
+    {
+        if (!in_array($context, ['com_tz_portfolio.article', 'com_tz_portfolio.form'], true)
+            || !is_object($article) || (int) ($article->id ?? 0) < 1
+            || !is_array($data)) {
+            return;
+        }
+        $value = $data['content']['accordion'] ?? $this->_myFormDataBeforeSave['content']['accordion'] ?? null;
+        if ($value === null) return;
+        $model = $this->getModel('Accordion', 'Administrator');
+        if (!$model || !$this->addon) return;
+        $model->save([
+            'extension_id'=>(int) $this->addon->id,
+            'element'=>'accordion',
+            'content_id'=>(int) $article->id,
+            'published'=>1,
+            'value'=>SafeContent::data($value),
+        ]);
+    }
+
+    public function onContentValidateData($form, $data)
+    {
+        if (in_array($form->getName(), ['com_tz_portfolio.article', 'com_tz_portfolio.form'], true)
+            && is_array($data) && isset($data['content']['accordion'])) {
+            $this->_myFormDataBeforeSave = ['content'=>['accordion'=>SafeContent::data($data['content']['accordion'])]];
+        }
+    }
+
+    // The inherited legacy handler caches unfiltered data and runs before Portfolio's own event.
+    public function onContentAfterSave($context, $data, $isnew)
+    {
+    }
+
     public function onAfterDisplayAdditionInfo($context, &$article, $params, $page = 0, $layout = 'default', $module = null)
     {
-        list($extension, $vName) = explode('.', $context);
+        [$extension, $vName] = array_pad(explode('.', (string) $context, 2), 2, '');
         $item = $article;
 
         if ($extension == 'module' || $extension == 'modules') {

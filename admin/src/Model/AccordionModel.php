@@ -33,4 +33,15 @@ use TemPlaza\Component\TZ_Portfolio\Administrator\Library\AddOn\AddOnAdminModel;
 use TemPlaza\Component\TZ_Portfolio\Site\Helper\TZ_PortfolioHelper as TZ_PortfolioFrontHelper;
 
 class AccordionModel extends AddOnAdminModel {
+    public function save($data)
+    {
+        if (is_array($data) && array_key_exists('value', $data)) {
+            $data['value'] = \TemPlaza\Component\TZ_Portfolio\AddOn\Content\Accordion\Extension\SafeContent::data($data['value']);
+        } elseif (is_object($data) && isset($data->value)) {
+            $data = clone $data;
+            $data->value = \TemPlaza\Component\TZ_Portfolio\AddOn\Content\Accordion\Extension\SafeContent::data($data->value);
+        }
+        return parent::save($data);
+    }
+
 }

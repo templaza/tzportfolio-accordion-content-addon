@@ -1,63 +1,31 @@
 <?php
-/*------------------------------------------------------------------------
-
-# Accordion Addon
-
-# ------------------------------------------------------------------------
-
-# author    Sonny
-
-# copyright Copyright (C) 2021 templaza.com. All Rights Reserved.
-
-# @license - http://www.gnu.org/licenses/gpl-2.0.html GNU/GPL
-
-# Websites: http://www.tzportfolio.com
-
-# Technical Support:  Forum - https://www.tzportfolio.com/help/forum.html
-
--------------------------------------------------------------------------*/
-
-// No direct access.
+/** Safe accordion renderer; values are revalidated for pre-existing records too. */
 defined('_JEXEC') or die;
-use Joomla\CMS\Factory;
-use Joomla\CMS\Plugin\PluginHelper;
-$params = $this->params;
-if ($params->get('accordion_show',1)) {
-    if (isset($this->accordion) && $accordion = $this->accordion) {
-        if (isset($accordion->accordion_items) && is_object($accordion->accordion_items))  {
-            //Title
-            $title = (isset($accordion->title) && $accordion->title) ? $accordion->title : '';
-            $heading_selector = (isset($accordion->title_element) && $accordion->title_element) ? $accordion->title_element : 'h3';
-
-            //Custom Class
-            $custom_class = (isset($accordion->custom_class) && trim($accordion->custom_class)) ? $accordion->custom_class : '';
-
-            echo '<div id="tz-portfolio-plus-accordion" class="'.$custom_class.'">';
-            if($title) {
-                echo '<'.$heading_selector.' class="tz-accordion-title uk-margin-bottom">';
-                echo $title;
-                echo '</'.$heading_selector.'>';
-            }
-
-            $gutter =   isset($accordion->gutter) && $accordion->gutter ? ' '. $accordion->gutter : '';
-            echo '<div class="accordion" id="tz-portfolio-accordion">';
-            foreach ($accordion->accordion_items as $key => $accordion_item) :
-                echo '<div class="accordion-item" id="tzportfolio_'.$key.'">';
-                if ($accordion_item->title) {
-                    echo '<h3 class="tz-accordion-item-title accordion-header">';
-                    echo '<button class="accordion-button'.($key == 'accordion_items0' ? '' : ' collapsed').'" type="button" data-bs-toggle="collapse" data-bs-target="#tz-accordion-item-content'.$key.'" aria-expanded="'.($key == 'accordion_items0' ? 'true' : 'false').'" aria-controls="tz-accordion-item-content'.$key.'">' . $accordion_item->title . '</button>';
-                    echo '</h3>';
-                }
-                if ($accordion_item->content) {
-                    echo '<div id="tz-accordion-item-content'.$key.'" class="accordion-collapse collapse'.($key == 'accordion_items0' ? ' show' : '').'" data-bs-parent="#tz-portfolio-accordion"><div class="accordion-body">';
-                    echo $accordion_item->content;
-                    echo '</div></div>';
-                }
-                echo '</div>';
-            endforeach;
-            echo '</div>';
-
-            echo '</div>';
-        }
-    }
-}
+use Joomla\CMS\Language\Text;
+use TemPlaza\Component\TZ_Portfolio\AddOn\Content\Accordion\Extension\SafeContent;
+if (!$this->params->get('accordion_show', 1)) return;
+$data = SafeContent::data($this->accordion);
+if (!$data['accordion_items']) return;
+$id = $this->accordionId;
+$escape = [SafeContent::class, 'escape'];
+$heading = $data['title_element'];
+?>
+<div id="<?php echo $escape($id); ?>" class="tz-portfolio-accordion <?php echo $escape($data['custom_class']); ?>">
+<?php if ($data['title'] !== '') : ?>
+<<?php echo $heading; ?> class="tz-accordion-title"><?php echo $escape($data['title']); ?></<?php echo $heading; ?>>
+<?php endif; ?>
+<div class="accordion <?php echo $escape($data['gutter']); ?>" id="<?php echo $escape($id); ?>-group">
+<?php $index = 0; foreach ($data['accordion_items'] as $item) :
+    $panel = $id . '-panel-' . $index;
+    $button = $id . '-button-' . $index;
+    $open = $index === 0;
+?>
+<div class="accordion-item">
+<h3 class="tz-accordion-item-title accordion-header">
+<button id="<?php echo $escape($button); ?>" class="accordion-button<?php echo $open ? '' : ' collapsed'; ?>" type="button" data-bs-toggle="collapse" data-bs-target="#<?php echo $escape($panel); ?>" aria-expanded="<?php echo $open ? 'true' : 'false'; ?>" aria-controls="<?php echo $escape($panel); ?>"><?php echo $escape($item['title'] !== '' ? $item['title'] : Text::_('PLG_CONTENT_ACCORDION_ITEM') . ' ' . ($index + 1)); ?></button>
+</h3>
+<div id="<?php echo $escape($panel); ?>" class="accordion-collapse collapse<?php echo $open ? ' show' : ''; ?>" aria-labelledby="<?php echo $escape($button); ?>" data-bs-parent="#<?php echo $escape($id); ?>-group"><div class="accordion-body"><?php echo $item['content']; ?></div></div>
+</div>
+<?php ++$index; endforeach; ?>
+</div>
+</div>

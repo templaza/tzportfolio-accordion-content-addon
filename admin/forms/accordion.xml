@@ -41,12 +41,12 @@
                 <field name="accordion_item_note" type="note" label="TZPORTFOLIO_ADDON_VALUE_ITEMS" />
                 <field type="list" name="gutter" default=""
                        label="TZPORTFOLIO_ADDON_CONTENT_ACCORDION_GUTTER">
-                    <option value="">Default</option>
-                    <option value="gx-1">X-Small</option>
-                    <option value="gx-2">Small</option>
-                    <option value="gx-3">Medium</option>
-                    <option value="gx-4">Large</option>
-                    <option value="gx-5">X-Large</option>
+                    <option value="">PLG_CONTENT_ACCORDION_DEFAULT</option>
+                    <option value="gx-1">PLG_CONTENT_ACCORDION_XSMALL</option>
+                    <option value="gx-2">PLG_CONTENT_ACCORDION_SMALL</option>
+                    <option value="gx-3">PLG_CONTENT_ACCORDION_MEDIUM</option>
+                    <option value="gx-4">PLG_CONTENT_ACCORDION_LARGE</option>
+                    <option value="gx-5">PLG_CONTENT_ACCORDION_XLARGE</option>
                 </field>
                 <field name="accordion_items" type="subform" formsource="components/com_tz_portfolio/add-ons/content/accordion/admin/forms/accordion_item.xml" multiple="true" label="TZPORTFOLIO_ADDON_LEADER_ADD_ITEM" />
             </fieldset>
